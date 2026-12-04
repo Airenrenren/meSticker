@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en" data-build="1.8.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>meSticker — turn any frame into a sticker</title>
+<meta name="description" content="A tiny sticker studio for anime fans. Cut the background out of any anime image, sticker it on your photos, and share it.">
+<meta name="theme-color" content="#08080a">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="meSticker">
+<meta property="og:description" content="Turn any anime frame into a sticker. Cut the background, slap it on your photo, share it.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Rock+Salt&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-studio" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m4 15 4-4 3 3 3-4 6 6"/><circle cx="9" cy="9" r="1.4"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2"/><path d="m8.6 13.4 6.8 4.2"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12h2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7 3 12l5 5z"/><path d="m16 7 5 5-5 5z"/></symbol>
+  <symbol id="i-front" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 16v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="m15 4 5 5"/><path d="M3 21 19 5"/><path d="m6 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/><path d="m18 14 .7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 0 1 5.3.6c0 1.5-1.9 1.7-2.4 3.1"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M5 20c2.3.5 3.9-.4 4.6-2.4"/><path d="M9.8 16.4 18.6 7.6a2.2 2.2 0 0 0-3.1-3.1L6.7 13.3"/><path d="M6.7 13.3c-1.9 1.9-2.3 4.2-1.5 6.3 2.1.8 4.4.4 6.3-1.5"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M8.4 20 3 14.6a2 2 0 0 1 0-2.9l7-7a2 2 0 0 1 2.9 0l5.6 5.6a2 2 0 0 1 0 2.8L13.2 20z"/><path d="m10.2 5.8 8 8"/><path d="M5 20h10"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 16 5-4 4 4 3-3 6 5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></symbol>
+  <symbol id="i-download-cloud" viewBox="0 0 24 24"><path d="M12 13V7"/><path d="m9 10 3 3 3-3"/><path d="M6 17a4 4 0 0 1 .4-8 6 6 0 0 1 11.2 0A3.5 3.5 0 0 1 18 17"/><path d="M8 21h8"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 3v15"/><path d="m5 12 7 7 7-7"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v7"/><path d="m9 10 3 3 3-3"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 6.2A9.7 9.7 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 3.9"/><path d="M6.1 6.8C3.6 8.4 2 12 2 12s3.5 6 10 6a9.7 9.7 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H9l-5 3 1.3-4.1A7.5 7.5 0 1 1 21 11.5z"/><path d="M9 11h7M9 14.5h4.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m4 12 16-8-6 16-3.2-6.2z"/><path d="m10.8 13.8 9.2-9.8"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 20h18z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#" data-nav="studio" aria-label="meSticker">
+    <span class="brand-mark" aria-hidden="true">
+      <span class="brand-mark-inner">me</span>
+      <span class="brand-dot"></span>
+    </span>
+    <span class="brand-type">
+      <span class="brand-name">me<em>Sticker</em></span>
+      <span class="brand-tag" data-i18n="brand.tag">cut · stick · post</span>
+    </span>
+  </a>
+
+  <nav class="topnav" aria-label="Main">
+    <button class="navlink is-active" data-nav="studio" data-i18n="nav.studio">Studio</button>
+    <button class="navlink" data-nav="discover" data-i18n="nav.discover">Discover</button>
+    <button class="navlink" data-nav="mine" data-i18n="nav.mine">My stickers</button>
+    <button class="navlink" data-nav="settings" data-i18n="nav.settings">Settings</button>
+  </nav>
+
+  <div class="top-actions">
+    <button class="tut-open" id="tutorialBtn" data-i18n-title="tutorial.open" title="Tutorial" aria-label="Tutorial">
+      <svg class="ico"><use href="#i-help"/></svg><span data-i18n="tutorial.open">Tutorial</span>
+    </button>
+    <button class="icon-btn feedback-open" id="feedbackBtn" data-i18n-title="feedback.open" data-i18n-aria="feedback.open"
+            title="Feedback" aria-label="Feedback">
+      <svg class="ico"><use href="#i-chat"/></svg>
+    </button>
+    <button class="icon-btn account-btn" id="accountBtn" data-i18n-title="account.header" title="Account" aria-label="Account">
+      <span class="account-avatar" id="accountAvatar">M</span>
+    </button>
+    <button class="icon-btn install-btn" id="installBtn" title="Install app" aria-label="Install app" hidden>
+      <svg class="ico"><use href="#i-install"/></svg>
+    </button>
+    <button class="btn btn-pink btn-sm" id="makeBtn">
+      <svg class="ico"><use href="#i-scissors"/></svg><span data-i18n="common.makeSticker">Make sticker</span>
+    </button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ───────────────────────── STUDIO ───────────────────────── -->
+  <section class="view is-active" id="view-studio" aria-labelledby="studioTitle">
+    <div class="studio">
+      <div class="studio-main">
+        <div class="view-head studio-head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="studio.eyebrow">on-device studio</span></p>
+            <h1 id="studioTitle" class="display" data-i18n="studio.title">Sticker studio</h1>
+            <p class="lede" data-i18n="studio.sub">Pick a photo, slap on stickers, export. Your photo never leaves this device.</p>
+          </div>
+          <div class="head-actions">
+            <button class="icon-btn" id="undoBtn" title="Undo" aria-label="Undo" disabled><svg class="ico"><use href="#i-undo"/></svg></button>
+            <button class="icon-btn" id="redoBtn" title="Redo" aria-label="Redo" disabled><svg class="ico"><use href="#i-redo"/></svg></button>
+            <button class="btn btn-yellow" id="exportBtn" disabled>
+              <svg class="ico"><use href="#i-download"/></svg><span data-i18n="studio.export">Export</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <div class="stage-tape tape-a" aria-hidden="true"></div>
+          <div class="stage-tape tape-b" aria-hidden="true"></div>
+          <div class="stage" id="stage">
+            <canvas id="canvas" aria-label="Sticker canvas"></canvas>
+            <div class="stage-empty" id="stageEmpty">
+              <div class="empty-art" aria-hidden="true">
+                <span class="art-sticker art-1">★</span>
+                <span class="art-sticker art-2">KI<br>RA</span>
+                <span class="art-sticker art-3">アップル</span>
+              </div>
+              <h2 data-i18n="studio.emptyTitle">Your canvas is waiting</h2>
+              <p data-i18n="studio.emptyBody">Choose a photo from your gallery to start. Nothing gets uploaded.</p>
+              <button class="btn btn-pink" id="pickPhotoBtn">
+                <svg class="ico"><use href="#i-image"/></svg><span data-i18n="studio.pickPhoto">Choose photo</span>
+              </button>
+              <p class="micro" data-i18n="studio.photoHint">JPG, PNG or WebP · up to 25 MB</p>
+            </div>
+            <div class="stage-busy" id="stageBusy" hidden>
+              <span class="spinner"></span>
+              <span data-i18n="common.loading">Loading…</span>
+            </div>
+            <div class="stage-hint" id="stageHint" hidden></div>
+
+            <div class="stage-rail" id="stageRail" hidden>
+              <button class="rail-btn" id="brushBtn" type="button" aria-pressed="false"
+                      data-i18n-title="brush.button" data-i18n-aria="brush.button">
+                <svg class="ico"><use href="#i-brush"/></svg>
+              </button>
+              <button class="rail-btn rail-color" id="brushColorBtn" type="button"
+                      data-i18n-title="brush.color" data-i18n-aria="brush.color">
+                <span class="rail-dot" id="brushDot"></span>
+              </button>
+              <button class="rail-btn" id="brushClear" type="button"
+                      data-i18n-title="brush.clear" data-i18n-aria="brush.clear">
+                <svg class="ico"><use href="#i-trash"/></svg>
+              </button>
+            </div>
+
+            <div class="brush-bar" id="brushBar" hidden>
+              <div class="brush-head">
+                <span class="field-label" data-i18n="brush.color">Colour</span>
+                <button class="icon-btn brush-close" id="brushClose" type="button" aria-label="Close">
+                  <svg class="ico"><use href="#i-x"/></svg>
+                </button>
+              </div>
+              <div class="brush-colors" id="brushColors" role="group" data-i18n-aria="brush.color">
+                <button class="brush-swatch is-active" type="button" data-color="#ffd447" style="--sw:#ffd447" data-i18n-aria="brush.cYellow"></button>
+                <button class="brush-swatch" type="button" data-color="#ff9f45" style="--sw:#ff9f45" data-i18n-aria="brush.cOrange"></button>
+                <button class="brush-swatch" type="button" data-color="#ff7ab8" style="--sw:#ff7ab8" data-i18n-aria="brush.cPink"></button>
+                <button class="brush-swatch" type="button" data-color="#ff4d6d" style="--sw:#ff4d6d" data-i18n-aria="brush.cCoral"></button>
+                <button class="brush-swatch" type="button" data-color="#b78bff" style="--sw:#b78bff" data-i18n-aria="brush.cPurple"></button>
+                <button class="brush-swatch" type="button" data-color="#6cc7ff" style="--sw:#6cc7ff" data-i18n-aria="brush.cBlue"></button>
+                <button class="brush-swatch" type="button" data-color="#3ed6c4" style="--sw:#3ed6c4" data-i18n-aria="brush.cTosca"></button>
+                <button class="brush-swatch" type="button" data-color="#7ee787" style="--sw:#7ee787" data-i18n-aria="brush.cGreen"></button>
+                <button class="brush-swatch" type="button" data-color="#f3e3c3" style="--sw:#f3e3c3" data-i18n-aria="brush.cCream"></button>
+                <button class="brush-swatch" type="button" data-color="#f7f3ea" style="--sw:#f7f3ea" data-i18n-aria="brush.cWhite"></button>
+                <button class="brush-swatch" type="button" data-color="#9aa0aa" style="--sw:#9aa0aa" data-i18n-aria="brush.cGrey"></button>
+                <button class="brush-swatch" type="button" data-color="#08080a" style="--sw:#08080a" data-i18n-aria="brush.cBlack"></button>
+              </div>
+
+              <div class="brush-tips" id="brushTips" role="group" data-i18n-aria="brush.button">
+                <button class="tip-chip is-active" type="button" data-tip="round" data-i18n="brush.tipRound">Brush</button>
+                <button class="tip-chip" type="button" data-tip="marker" data-i18n="brush.tipMarker">Marker</button>
+                <button class="tip-chip" type="button" data-tip="glitter" data-i18n="brush.tipGlitter">Glitter</button>
+              </div>
+
+              <label class="brush-size">
+                <span class="micro" data-i18n="brush.size">Size</span>
+                <input type="range" id="brushSize" min="2" max="40" value="12">
+                <output id="brushSizeOut">12</output>
+              </label>
+
+              <div class="brush-actions">
+                <button class="chip-btn" id="brushErase" type="button" aria-pressed="false">
+                  <svg class="ico"><use href="#i-eraser"/></svg><span data-i18n="brush.eraser">Eraser</span>
+                </button>
+                <button class="chip-btn brush-done" id="brushDone" type="button">
+                  <svg class="ico"><use href="#i-check"/></svg><span data-i18n="brush.done">Done</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="stage-foot">
+            <button class="chip-btn" id="changePhotoBtn" hidden>
+              <svg class="ico"><use href="#i-image"/></svg><span data-i18n="studio.changePhoto">Change photo</span>
+            </button>
+            <span class="stage-meta" id="photoMeta" hidden></span>
+            <span class="stage-tip" data-i18n="studio.tip">Drag to move · pinch to scale · wheel to resize</span>
+          </div>
+        </div>
+
+        <div class="tray-head">
+          <div>
+            <h2 class="subhead" data-i18n="studio.stickers">Stickers</h2>
+            <p class="micro" data-i18n="studio.tapToPlace">Tap one to place it on your photo</p>
+          </div>
+          <div class="tray-actions">
+            <div class="tray-cats" id="trayCats" role="tablist" aria-label="Sticker packs"></div>
+          </div>
+        </div>
+        <div class="tray" id="stickerTray" role="list"></div>
+      </div>
+
+      <aside class="inspector" id="inspector" aria-label="Sticker controls">
+        <button class="icon-btn inspector-close" id="inspectorClose" aria-label="Close controls"><svg class="ico"><use href="#i-x"/></svg></button>
+        <div class="inspector-empty" id="inspectorEmpty">
+          <div class="inspector-glyph" aria-hidden="true">✧</div>
+          <h2 class="subhead" data-i18n="studio.selectTitle">Nothing selected</h2>
+          <p class="micro" data-i18n="studio.selectBody">Tap a sticker on the canvas to resize, rotate, or delete it.</p>
+        </div>
+
+        <div class="inspector-body" id="inspectorBody" hidden>
+          <div class="inspector-preview">
+            <div class="checker mini"><img id="selThumb" alt=""><span class="sel-glyph" id="selGlyph" hidden>T</span></div>
+            <div>
+              <p class="micro" data-i18n="studio.selected">Selected</p>
+              <p class="sel-name" id="selName">Sticker</p>
+            </div>
+          </div>
+
+          <p class="lock-note" id="lockNote" hidden>
+            <svg class="ico"><use id="lockNoteIcon" href="#i-lock"/></svg>
+            <span id="lockNoteText">Layer is locked.</span>
+          </p>
+
+          <label class="switch-row tight border-row" id="borderRow" hidden>
+            <span>
+              <span class="switch-title" data-i18n="studio.border">White border</span>
+              <span class="micro" data-i18n="studio.borderHint">Die-cut edge around the sticker.</span>
+            </span>
+            <input type="checkbox" id="borderToggle">
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+
+          <div class="text-controls" id="textControls" hidden>
+            <button class="tool-btn wide" id="editTextBtn"><svg class="ico"><use href="#i-sparkle"/></svg><span data-i18n="text.edit">Edit text</span></button>
+            <div class="mini-swatches" id="textSwatches" aria-label="Text colour">
+              <button class="swatch" data-color="#f7f3ea" style="--sw:#f7f3ea" aria-label="White"></button>
+              <button class="swatch" data-color="#ffd447" style="--sw:#ffd447" aria-label="Yellow"></button>
+              <button class="swatch" data-color="#ff7ab8" style="--sw:#ff7ab8" aria-label="Pink"></button>
+              <button class="swatch" data-color="#7ee787" style="--sw:#7ee787" aria-label="Green"></button>
+              <button class="swatch" data-color="#08080a" style="--sw:#08080a" aria-label="Black"></button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field-label"><span data-i18n="studio.size">Size</span><output id="sizeOut">100%</output></span>
+            <input type="range" id="sizeRange" min="20" max="320" value="100">
+          </label>
+          <label class="field">
+            <span class="field-label"><span data-i18n="studio.rotate">Rotate</span><output id="rotOut">0°</output></span>
+            <input type="range" id="rotRange" min="-180" max="180" value="0">
+          </label>
+          <label class="field">
+            <span class="field-label"><span data-i18n="studio.opacity">Opacity</span><output id="opOut">100%</output></span>
+            <input type="range" id="opRange" min="10" max="100" value="100">
+          </label>
+
+          <div class="inspector-grid">
+            <button class="tool-btn" id="dupBtn"><svg class="ico"><use href="#i-copy"/></svg><span data-i18n="studio.duplicate">Duplicate</span></button>
+            <button class="tool-btn" id="flipBtn"><svg class="ico"><use href="#i-flip"/></svg><span data-i18n="studio.flip">Flip</span></button>
+            <button class="tool-btn" id="frontBtn"><svg class="ico"><use href="#i-front"/></svg><span data-i18n="studio.front">To front</span></button>
+            <button class="tool-btn" id="backBtn"><svg class="ico"><use href="#i-back"/></svg><span data-i18n="studio.back">To back</span></button>
+          </div>
+          <button class="btn btn-danger btn-block" id="delBtn"><svg class="ico"><use href="#i-trash"/></svg><span data-i18n="studio.delete">Delete sticker</span></button>
+
+          <div class="inspector-note">
+            <span class="note-pin" aria-hidden="true"></span>
+            <p data-i18n="studio.exportNote">Export keeps the full photo resolution.</p>
+          </div>
+        </div>
+
+        <div class="layers-panel" id="layersPanel" hidden>
+          <div class="layers-head">
+            <span class="subhead" data-i18n="studio.layers">Layers</span>
+            <span class="micro" id="layerCount"></span>
+          </div>
+          <div class="layer-list" id="layerList"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── DISCOVER ───────────────────────── -->
+  <section class="view" id="view-discover" aria-labelledby="discoverTitle">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot pink"></span><span data-i18n="discover.eyebrow">community shelf</span></p>
+        <h1 id="discoverTitle" class="display" data-i18n="discover.title">Discover</h1>
+        <p class="lede" data-i18n="discover.sub">Stickers from the lab and from anime fans like you. Take one, or add your own.</p>
+      </div>
+      <button class="btn btn-pink" id="makeBtn2"><svg class="ico"><use href="#i-scissors"/></svg><span data-i18n="common.makeSticker">Make sticker</span></button>
+    </div>
+
+    <div class="discover-tools">
+      <label class="search">
+        <svg class="ico"><use href="#i-search"/></svg>
+        <input id="searchInput" type="search" autocomplete="off" data-i18n-ph="discover.search" placeholder="Search stickers, anime, characters…">
+      </label>
+      <div class="filters" id="discoverFilters" role="tablist" aria-label="Filters">
+        <button class="filter is-active" data-filter="all" data-i18n="discover.all">All</button>
+        <button class="filter" data-filter="official" data-i18n="discover.official">Official</button>
+        <button class="filter" data-filter="new" data-i18n="discover.new">New</button>
+        <button class="filter" data-filter="mine" data-i18n="discover.mine">Yours</button>
+      </div>
+    </div>
+
+    <div class="sticker-grid" id="discoverGrid"></div>
+    <div class="empty-state" id="discoverEmpty" hidden>
+      <div class="empty-big" aria-hidden="true">(・_・;)</div>
+      <h3 data-i18n="discover.emptyTitle">No stickers found</h3>
+      <p data-i18n="discover.empty">Try another search, or be the first to publish this fandom.</p>
+      <button class="btn btn-yellow" id="makeBtn3"><svg class="ico"><use href="#i-plus"/></svg><span data-i18n="common.makeSticker">Make sticker</span></button>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── MY STICKERS ───────────────────────── -->
+  <section class="view" id="view-mine" aria-labelledby="mineTitle">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot yellow"></span><span data-i18n="mine.eyebrow">your cutting desk</span></p>
+        <h1 id="mineTitle" class="display" data-i18n="mine.title">My stickers</h1>
+        <p class="lede" data-i18n="mine.sub">Everything you've cut out, saved locally on this device.</p>
+      </div>
+      <button class="btn btn-yellow" id="makeBtn4"><svg class="ico"><use href="#i-scissors"/></svg><span data-i18n="common.makeSticker">Make sticker</span></button>
+    </div>
+    <div class="mine-stats" id="mineStats"></div>
+    <div class="sticker-grid mine-grid" id="mineGrid"></div>
+    <div class="empty-state" id="mineEmpty" hidden>
+      <div class="empty-big" aria-hidden="true">✂︎</div>
+      <h3 data-i18n="mine.emptyTitle">No stickers yet</h3>
+      <p data-i18n="mine.empty">Upload an anime image, cut the background out, and it lands here.</p>
+      <button class="btn btn-pink" id="makeBtn5"><svg class="ico"><use href="#i-plus"/></svg><span data-i18n="mine.make">Make your first sticker</span></button>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── SETTINGS ───────────────────────── -->
+  <section class="view" id="view-settings" aria-labelledby="settingsTitle">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot pink"></span><span data-i18n="settings.eyebrow">the fine print</span></p>
+        <h1 id="settingsTitle" class="display" data-i18n="settings.title">Settings</h1>
+        <p class="lede" data-i18n="settings.sub">Small knobs. One local profile. No tracking, no cloud.</p>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <section class="panel panel-wide account-panel" id="accountPanel">
+        <h2 class="subhead"><svg class="ico"><use href="#i-user"/></svg><span data-i18n="account.title">Account</span></h2>
+        <p class="micro" data-i18n="account.sub">Your profile lives on this device only.</p>
+        <div class="account-head">
+          <span class="account-avatar xl" id="accountAvatarLg">M</span>
+          <div class="account-id">
+            <strong id="accountDisplayName">@you</strong>
+            <span id="accountHandle">@you</span>
+            <span class="micro" id="accountJoined"></span>
+          </div>
+          <div class="account-stats">
+            <strong id="accountStickerCount">0</strong>
+            <span data-i18n="account.statsStickers">Stickers</span>
+          </div>
+        </div>
+        <div class="account-fields">
+          <label class="field">
+            <span class="field-label" data-i18n="account.name">Display name</span>
+            <input type="text" id="accName" maxlength="30" data-i18n-ph="account.namePh" placeholder="What should we call you?">
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="account.username">Username</span>
+            <input type="text" id="accUsername" maxlength="20" data-i18n-ph="account.usernamePh" placeholder="yourname">
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="account.bio">Bio</span>
+            <input type="text" id="accBio" maxlength="80" data-i18n-ph="account.bioPh" placeholder="One line about your sticker taste">
+          </label>
+        </div>
+        <div class="account-actions">
+          <input type="file" id="accAvatarInput" accept="image/*" hidden>
+          <button class="btn btn-ghost" id="accAvatarBtn"><svg class="ico"><use href="#i-upload"/></svg><span data-i18n="account.editPhoto">Change photo</span></button>
+          <button class="btn btn-yellow" id="accSave"><svg class="ico"><use href="#i-check"/></svg><span data-i18n="account.save">Save profile</span></button>
+          <button class="btn btn-ghost" id="accSignOut"><span data-i18n="account.signOut">Sign out</span></button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="subhead"><svg class="ico"><use href="#i-globe"/></svg><span data-i18n="settings.language">Language</span></h2>
+        <p class="micro" data-i18n="settings.languageHint">The interface starts in English. Pick what feels like home.</p>
+        <div class="lang-grid" id="langGrid"></div>
+      </section>
+
+      <section class="panel share-panel">
+        <h2 class="subhead"><svg class="ico"><use href="#i-share"/></svg><span data-i18n="settings.share">Share meSticker</span></h2>
+        <p class="micro" data-i18n="settings.shareHint">Send the studio link to a friend. Stickers stay local, the link travels.</p>
+        <div class="share-actions">
+          <button class="btn btn-yellow" id="shareAppBtn"><svg class="ico"><use href="#i-share"/></svg><span data-i18n="settings.shareApp">Share to friends</span></button>
+          <button class="btn btn-ghost" id="copyLinkBtn"><svg class="ico"><use href="#i-copy"/></svg><span data-i18n="settings.copyLink">Copy link</span></button>
+        </div>
+        <p class="micro share-url" id="shareUrl"></p>
+      </section>
+
+      <section class="panel feedback-panel">
+        <h2 class="subhead"><svg class="ico"><use href="#i-chat"/></svg><span data-i18n="feedback.card">Feedback</span></h2>
+        <p class="micro" data-i18n="feedback.cardHint">Found a bug, want a sticker pack, or just have an idea? Tell the maker.</p>
+        <button class="btn btn-yellow btn-block" id="feedbackBtn2">
+          <svg class="ico"><use href="#i-chat"/></svg><span data-i18n="feedback.cardBtn">Send feedback</span>
+        </button>
+        <p class="micro" data-i18n="feedback.note">Goes straight to the maker. Nothing is sent automatically.</p>
+      </section>
+
+      <section class="panel">
+        <h2 class="subhead"><svg class="ico"><use href="#i-sparkle"/></svg><span data-i18n="settings.experience">Experience</span></h2>
+        <label class="switch-row">
+          <span>
+            <span class="switch-title" data-i18n="settings.promo">Promo after export</span>
+            <span class="micro" data-i18n="settings.promoHint">A small house card that keeps the lab free. No trackers.</span>
+          </span>
+          <input type="checkbox" id="promoToggle" checked>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <label class="switch-row">
+          <span>
+            <span class="switch-title" data-i18n="settings.haptics">Haptic tap</span>
+            <span class="micro" data-i18n="settings.hapticsHint">A tiny buzz when a sticker lands. Supported devices only.</span>
+          </span>
+          <input type="checkbox" id="hapticsToggle" checked>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2 class="subhead"><svg class="ico"><use href="#i-folder"/></svg><span data-i18n="settings.data">Your data</span></h2>
+        <p class="micro" data-i18n="settings.dataHint">Photos and cutouts live in this browser. Nothing is uploaded to a server.</p>
+        <div class="data-row"><span data-i18n="settings.storage">Storage used</span><strong id="storageUsed">—</strong></div>
+        <div class="data-row"><span data-i18n="settings.stickerCount">Your stickers</span><strong id="stickerCount">0</strong></div>
+        <button class="btn btn-ghost btn-block" id="clearMineBtn"><svg class="ico"><use href="#i-trash"/></svg><span data-i18n="settings.clearMine">Delete my stickers</span></button>
+        <button class="btn btn-ghost btn-block" id="clearAllBtn"><span data-i18n="settings.clearAll">Reset app</span></button>
+      </section>
+
+      <section class="panel">
+        <h2 class="subhead"><svg class="ico"><use href="#i-install"/></svg><span data-i18n="settings.app">App</span></h2>
+        <p class="micro" data-i18n="settings.appHint">Install the lab on your home screen. It opens full screen and works offline after the first visit.</p>
+        <button class="btn btn-yellow btn-block" id="installBtn2"><svg class="ico"><use href="#i-install"/></svg><span data-i18n="settings.install">Install app</span></button>
+        <p class="micro" id="installState"></p>
+      </section>
+
+      <section class="panel panel-wide about">
+        <h2 class="subhead"><svg class="ico"><use href="#i-info"/></svg><span data-i18n="settings.about">About</span></h2>
+        <p data-i18n="settings.aboutBody">A tiny sticker studio for anime fans. Vanilla JS, no build step, no server. Cut a character out of any frame, stick it on your photo, post it.</p>
+        <p class="micro" data-i18n="settings.credits">Starter art: Light Yagami chibi fan art. Death Note belongs to its creators; this is an unofficial fan project. Fonts by Google Fonts. AI cutout runs on-device.</p>
+        <p class="micro version">v<span id="appVersion">1.8.1</span> · <span data-i18n="settings.made">made for the group chat</span></p>
+        <p class="creator-credit" data-i18n="settings.creator">by Airen Hanaru</p>
+      </section>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Mobile">
+  <button class="tab is-active" data-nav="studio"><svg class="ico"><use href="#i-studio"/></svg><span data-i18n="nav.studio">Studio</span></button>
+  <button class="tab" data-nav="discover"><svg class="ico"><use href="#i-compass"/></svg><span data-i18n="nav.discover">Discover</span></button>
+  <button class="tab tab-make" id="makeBtn6" aria-label="Make sticker"><span class="tab-make-inner"><svg class="ico"><use href="#i-plus"/></svg></span></button>
+  <button class="tab" data-nav="mine"><svg class="ico"><use href="#i-layers"/></svg><span data-i18n="nav.mine">Mine</span></button>
+  <button class="tab" data-nav="settings"><svg class="ico"><use href="#i-settings"/></svg><span data-i18n="nav.settings">Settings</span></button>
+</nav>
+
+<input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="cutInput" accept="image/*" hidden>
+
+<!-- ───────────────────────── CUTOUT DIALOG ───────────────────────── -->
+<dialog class="sheet cutout-dialog" id="cutoutDialog">
+  <div class="sheet-head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot yellow"></span><span data-i18n="cutout.eyebrow">background remover</span></p>
+      <h2 class="display sm" data-i18n="cutout.title">Make a sticker</h2>
+      <p class="micro" data-i18n="cutout.sub">Drop an anime image. Cut the background, keep the character.</p>
+    </div>
+    <button class="icon-btn sheet-close" data-close aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+
+  <div class="cutout-body">
+    <div class="cutout-stage">
+      <div class="checker" id="cutChecker">
+        <img id="cutPreview" alt="Cutout preview" hidden>
+        <div class="cut-placeholder" id="cutPlaceholder">
+          <div class="cut-glyph" aria-hidden="true">✂</div>
+          <p data-i18n="cutout.drop">Choose an image from your gallery</p>
+          <button class="btn btn-pink" id="cutPickBtn"><svg class="ico"><use href="#i-upload"/></svg><span data-i18n="cutout.upload">Upload image</span></button>
+          <p class="micro" data-i18n="cutout.local">Processed on this device. Max 25 MB.</p>
+        </div>
+        <div class="cut-busy" id="cutBusy" hidden><span class="spinner"></span><span id="cutBusyText" data-i18n="cutout.working">Cutting…</span></div>
+      </div>
+      <div class="cut-modes">
+        <button class="mode is-active" data-mode="quick">
+          <span class="mode-icon">⚡</span>
+          <span><strong data-i18n="cutout.quick">Quick cut</strong><small data-i18n="cutout.quickHint">Instant. Best for flat backgrounds.</small></span>
+        </button>
+        <button class="mode" data-mode="ai">
+          <span class="mode-icon">✦</span>
+          <span><strong data-i18n="cutout.ai">AI cut</strong><small data-i18n="cutout.aiHint">Downloads a model once. Best for hair.</small></span>
+        </button>
+        <button class="mode" data-mode="whole">
+          <span class="mode-icon">▣</span>
+          <span><strong data-i18n="cutout.whole">No cut</strong><small data-i18n="cutout.wholeHint">Use the picture as it is.</small></span>
+        </button>
+      </div>
+      <div class="cut-ratios" id="cutRatios" hidden>
+        <span class="field-label" data-i18n="cutout.ratioLabel">Sticker ratio</span>
+        <div class="cut-ratio-opts" id="cutRatioOpts">
+          <button class="size-opt is-active" type="button" data-ratio="0" data-i18n="cutout.ratioOriginal">Original</button>
+          <button class="size-opt" type="button" data-ratio="1">1:1</button>
+          <button class="size-opt" type="button" data-ratio="0.5625">9:16</button>
+          <button class="size-opt" type="button" data-ratio="0.8">4:5</button>
+          <button class="size-opt" type="button" data-ratio="1.7778">16:9</button>
+        </div>
+        <p class="micro" data-i18n="cutout.wholeNote">Nothing is erased. The picture is only cropped to the ratio you pick.</p>
+      </div>
+      <div class="cut-styles" id="cutStyles">
+        <span class="field-label" data-i18n="cutout.styleLabel">Cut style</span>
+        <div class="cut-style-opts" id="cutStyleOpts">
+          <button class="cut-style is-active" type="button" data-cutstyle="flat">
+            <svg class="ico"><use href="#i-image"/></svg>
+            <span data-i18n="cutout.styleFlat">Remove background</span>
+          </button>
+          <button class="cut-style" type="button" data-cutstyle="outline">
+            <svg class="ico"><use href="#i-sliders"/></svg>
+            <span data-i18n="cutout.styleOutline">Keep the outline</span>
+          </button>
+        </div>
+        <p class="micro cut-style-hint" id="cutStyleHint" data-i18n="cutout.styleFlatHint">Clears white, green or any flat backdrop.</p>
+      </div>
+      <div class="cut-sliders" id="cutSliders">
+        <label class="field">
+          <span class="field-label"><span data-i18n="cutout.tolerance">Edge tolerance</span><output id="tolOut">34</output></span>
+          <input type="range" id="tolRange" min="6" max="80" value="34">
+        </label>
+        <label class="field">
+          <span class="field-label"><span data-i18n="cutout.feather">Feather</span><output id="featherOut">1.2</output></span>
+          <input type="range" id="featherRange" min="0" max="30" value="12">
+        </label>
+      </div>
+      <p class="micro cut-note" id="cutNote" data-i18n="cutout.note">Quick cut is free and offline. AI cut needs internet for the first run (about 40 MB), then it is cached.</p>
+    </div>
+
+    <div class="cutout-form">
+      <label class="field">
+        <span class="field-label"><span data-i18n="cutout.name">Sticker name</span><span class="req" data-i18n="common.required">required</span></span>
+        <input type="text" id="cutName" maxlength="40" data-i18n-ph="cutout.namePh" placeholder="e.g. Light’s smug little face">
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span class="field-label"><span data-i18n="cutout.fandom">Anime / fandom</span></span>
+          <input type="text" id="cutFandom" maxlength="30" data-i18n-ph="cutout.fandomPh" placeholder="Death Note">
+        </label>
+        <label class="field">
+          <span class="field-label"><span data-i18n="cutout.credit">Credit</span><span class="opt" data-i18n="common.optional">optional</span></span>
+          <input type="text" id="cutCredit" maxlength="40" data-i18n-ph="cutout.creditPh" placeholder="@artist">
+        </label>
+      </div>
+      <label class="field">
+        <span class="field-label"><span data-i18n="cutout.tags">Tags</span><span class="opt" data-i18n="common.optional">optional</span></span>
+        <input type="text" id="cutTags" maxlength="80" data-i18n-ph="cutout.tagsPh" placeholder="chibi, black, reaction">
+      </label>
+      <label class="switch-row tight">
+        <span>
+          <span class="switch-title" data-i18n="cutout.publish">Publish to Discover</span>
+          <span class="micro" data-i18n="cutout.publishHint">Show it on your local Discover shelf.</span>
+        </span>
+        <input type="checkbox" id="cutPublish" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <div class="cut-actions">
+        <button class="btn btn-ghost" id="cutResetBtn" disabled><svg class="ico"><use href="#i-undo"/></svg><span data-i18n="cutout.reset">Reset</span></button>
+        <button class="btn btn-yellow btn-grow" id="cutSaveBtn" disabled><svg class="ico"><use href="#i-check"/></svg><span data-i18n="cutout.save">Save sticker</span></button>
+      </div>
+      <p class="micro center" data-i18n="cutout.rights">Only upload art you have the right to share. Fan art credit stays attached.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── EXPORT DIALOG ───────────────────────── -->
+<dialog class="sheet export-dialog" id="exportDialog">
+  <div class="sheet-head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot yellow"></span><span data-i18n="export.eyebrow">ready to post</span></p>
+      <h2 class="display sm" data-i18n="export.title">Save your edit</h2>
+      <p class="micro" data-i18n="export.sub">Download the PNG, or send it straight to your gallery.</p>
+    </div>
+    <button class="icon-btn sheet-close" data-close aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="export-body">
+    <div class="export-preview"><img id="exportPreview" alt="Export preview"></div>
+    <div class="export-meta"><span id="exportSize">—</span><span id="exportStickerCount"></span></div>
+    <div class="export-sizes" id="exportSizes" role="group" aria-label="Export size">
+      <button class="size-opt is-active" data-size="0" data-i18n="export.sizeFull">Full size</button>
+      <button class="size-opt" data-size="2048">2048 px</button>
+      <button class="size-opt" data-size="1080">1080 px</button>
+    </div>
+    <div class="export-sizes" id="exportAspects" role="group" aria-label="Export crop">
+      <button class="size-opt is-active" data-aspect="0" data-i18n="export.cropOriginal">Original</button>
+      <button class="size-opt" data-aspect="1">1:1</button>
+      <button class="size-opt" data-aspect="0.5625">9:16</button>
+      <button class="size-opt" data-aspect="0.8">4:5</button>
+    </div>
+    <div class="export-actions">
+      <button class="btn btn-yellow btn-grow" id="downloadBtn"><svg class="ico"><use href="#i-download"/></svg><span data-i18n="export.download">Download PNG</span></button>
+      <button class="btn btn-pink btn-grow" id="shareBtn"><svg class="ico"><use href="#i-share"/></svg><span data-i18n="export.share">Share</span></button>
+    </div>
+    <p class="micro center" data-i18n="export.galleryHint">On mobile, pick “Save image” from the share sheet to drop it in your gallery.</p>
+
+    <div class="promo" id="promoCard" hidden>
+      <div class="promo-tag" data-i18n="export.promoTag">SPONSORED</div>
+      <div class="promo-art" aria-hidden="true">
+        <span class="promo-star">★</span>
+        <span class="promo-bubble">NEW<br>DROP</span>
+      </div>
+      <div class="promo-copy">
+        <h3 data-i18n="export.promoTitle">More stickers. Every week.</h3>
+        <p data-i18n="export.promoBody">Fresh packs, community picks, and cutout tips. Follow the lab and steal the next one first.</p>
+        <button class="btn btn-ghost btn-sm" id="promoCta"><span data-i18n="export.promoCta">Open Discover</span><svg class="ico"><use href="#i-arrow-right"/></svg></button>
+      </div>
+    </div>
+    <label class="promo-opt" id="promoOpt">
+      <input type="checkbox" id="promoDismiss">
+      <span data-i18n="export.noPromo">Don't show this again</span>
+    </label>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── PREVIEW DIALOG ───────────────────────── -->
+<dialog class="sheet preview-dialog" id="previewDialog">
+  <button class="icon-btn sheet-close floating" data-close aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+  <div class="checker preview-stage"><img id="previewImg" alt=""></div>
+  <div class="preview-info">
+    <div>
+      <h2 class="subhead" id="previewName">Sticker</h2>
+      <p class="micro" id="previewMeta"></p>
+    </div>
+    <button class="btn btn-yellow" id="previewUse"><svg class="ico"><use href="#i-plus"/></svg><span data-i18n="discover.use">Use sticker</span></button>
+  </div>
+  <p class="micro" id="previewCredit"></p>
+</dialog>
+
+<!-- ───────────────────────── TEXT DIALOG ───────────────────────── -->
+<dialog class="sheet text-dialog" id="textDialog">
+  <div class="sheet-head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot pink"></span><span data-i18n="text.eyebrow">text layer</span></p>
+      <h2 class="display sm" id="textDialogTitle" data-i18n="text.title">Add text</h2>
+      <p class="micro" data-i18n="text.sub">Big manga shout, tiny caption, or a name tag. It all exports with the photo.</p>
+    </div>
+    <button class="icon-btn sheet-close" data-close aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="text-body">
+    <label class="field">
+      <span class="field-label"><span data-i18n="text.content">Your text</span><span class="micro-inline" id="textCount">0/60</span></span>
+      <textarea id="textContent" rows="2" maxlength="60" data-i18n-ph="text.ph" placeholder="DEATH NOTE"></textarea>
+    </label>
+    <div class="field">
+      <span class="field-label"><span data-i18n="text.font">Font</span></span>
+      <div class="font-picker" id="fontPicker">
+        <button class="font-opt is-active" data-font="display"><span style="font-family:var(--f-display)">Kira</span><small data-i18n="text.fontDisplay">scratch</small></button>
+        <button class="font-opt" data-font="sub"><span style="font-family:var(--f-sub);font-weight:800">Kira</span><small data-i18n="text.fontSub">bubble</small></button>
+        <button class="font-opt" data-font="body"><span style="font-family:var(--f-body);font-weight:700">Kira</span><small data-i18n="text.fontBody">clean</small></button>
+        <button class="font-opt" data-font="pixel"><span style="font-family:var(--f-pixel);font-size:16px">KIRA</span><small data-i18n="text.fontPixel">pixel</small></button>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <span class="field-label"><span data-i18n="text.color">Colour</span></span>
+        <div class="swatches" id="colorPicker">
+          <button class="swatch is-active" data-color="#f7f3ea" style="--sw:#f7f3ea" aria-label="White"></button>
+          <button class="swatch" data-color="#ffd447" style="--sw:#ffd447" aria-label="Yellow"></button>
+          <button class="swatch" data-color="#ff7ab8" style="--sw:#ff7ab8" aria-label="Pink"></button>
+          <button class="swatch" data-color="#7ee787" style="--sw:#7ee787" aria-label="Green"></button>
+          <button class="swatch" data-color="#08080a" style="--sw:#08080a" aria-label="Black"></button>
+        </div>
+      </div>
+      <label class="switch-row tight text-outline">
+        <span>
+          <span class="switch-title" data-i18n="text.outline">Outline</span>
+          <span class="micro" data-i18n="text.outlineHint">Keeps it readable on busy photos.</span>
+        </span>
+        <input type="checkbox" id="textOutline" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+    </div>
+    <div class="text-preview checker">
+      <span id="textPreview">DEATH NOTE</span>
+    </div>
+    <div class="text-actions">
+      <button class="btn btn-ghost" data-close data-i18n="common.cancel">Cancel</button>
+      <button class="btn btn-yellow btn-grow" id="textSaveBtn"><svg class="ico"><use href="#i-check"/></svg><span data-i18n="text.add">Add text</span></button>
+    </div>
+    <p class="micro center" data-i18n="text.tip">Tip: double-tap a text layer on the canvas to edit it again.</p>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── FEEDBACK ───────────────────────── -->
+<dialog class="sheet feedback-dialog" id="feedbackDialog" aria-labelledby="feedbackTitle">
+  <div class="sheet-head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot pink"></span><span data-i18n="feedback.eyebrow">tell the maker</span></p>
+      <h2 class="display sm" id="feedbackTitle" data-i18n="feedback.title">Send feedback</h2>
+      <p class="micro" data-i18n="feedback.sub">It opens your mail app with the message ready. Nothing leaves this device until you hit send there.</p>
+    </div>
+    <button class="icon-btn sheet-close" data-close aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="feedback-body">
+    <div class="field">
+      <span class="field-label">
+        <span data-i18n="feedback.rating">How is it?</span>
+        <span class="micro-inline" id="feedbackRatingOut">not rated</span>
+      </span>
+      <div class="star-row" id="feedbackStars" role="group" data-i18n-aria="feedback.rating" aria-label="How is it?">
+        <button class="star-btn" type="button" data-rating="1" aria-label="1/5" aria-pressed="false">★</button>
+        <button class="star-btn" type="button" data-rating="2" aria-label="2/5" aria-pressed="false">★</button>
+        <button class="star-btn" type="button" data-rating="3" aria-label="3/5" aria-pressed="false">★</button>
+        <button class="star-btn" type="button" data-rating="4" aria-label="4/5" aria-pressed="false">★</button>
+        <button class="star-btn" type="button" data-rating="5" aria-label="5/5" aria-pressed="false">★</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="field-label"><span data-i18n="feedback.type">What is it?</span></span>
+      <div class="type-chips" id="feedbackTypes">
+        <button class="chip-btn type-chip is-active" type="button" data-type="idea" aria-pressed="true"><svg class="ico"><use href="#i-sparkle"/></svg><span data-i18n="feedback.typeIdea">Idea</span></button>
+        <button class="chip-btn type-chip" type="button" data-type="bug" aria-pressed="false"><svg class="ico"><use href="#i-alert"/></svg><span data-i18n="feedback.typeBug">Bug</span></button>
+        <button class="chip-btn type-chip" type="button" data-type="other" aria-pressed="false"><svg class="ico"><use href="#i-chat"/></svg><span data-i18n="feedback.typeOther">Other</span></button>
+      </div>
+    </div>
+    <label class="field">
+      <span class="field-label"><span data-i18n="feedback.message">Message</span><span class="micro-inline" id="feedbackCount">0/400</span></span>
+      <textarea id="feedbackMessage" rows="4" maxlength="400" data-i18n-ph="feedback.messagePh" placeholder="What worked, what broke, what should come next…"></textarea>
+    </label>
+    <label class="field">
+      <span class="field-label"><span data-i18n="feedback.contact">Contact</span><span class="opt" data-i18n="common.optional">optional</span></span>
+      <input type="text" id="feedbackContact" maxlength="80" autocomplete="email" data-i18n-ph="feedback.contactPh" placeholder="Email or @handle, if you want a reply">
+    </label>
+    <div class="feedback-actions">
+      <button class="btn btn-ghost" data-close data-i18n="common.cancel">Cancel</button>
+      <button class="btn btn-yellow btn-grow" id="feedbackSend" disabled>
+        <svg class="ico"><use href="#i-send"/></svg><span data-i18n="feedback.send">Open mail app</span>
+      </button>
+    </div>
+    <p class="micro center feedback-hint" id="feedbackHint" data-i18n="feedback.needMessage">Write a message first.</p>
+    <p class="micro center feedback-to"><span data-i18n="feedback.to">Sends to</span> <strong id="feedbackTo">—</strong></p>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── LOCAL ACCOUNT ───────────────────────── -->
+<dialog class="sheet account-dialog" id="onboardDialog" aria-labelledby="onboardTitle">
+  <div class="account-hero">
+    <p class="eyebrow"><span class="eyebrow-dot pink"></span><span data-i18n="account.eyebrow">local account</span></p>
+    <h2 class="display" id="onboardTitle" data-i18n="account.onboardTitle">Sign up to make stickers</h2>
+    <p class="micro" data-i18n="account.onboardSub">Make a quick local profile first. It stays in this browser — no email, no server, no tracking.</p>
+    <p class="account-gate-note" id="accountGateNote" hidden></p>
+  </div>
+  <div class="account-body">
+    <div class="avatar-pick">
+      <span class="account-avatar xl" id="onboardAvatar">M</span>
+      <div>
+        <button class="btn btn-ghost btn-sm" id="onboardAvatarBtn" type="button"><svg class="ico"><use href="#i-upload"/></svg><span data-i18n="account.avatarPick">Choose photo</span></button>
+        <p class="micro" data-i18n="account.avatarHint">Square works best. Kept on this device.</p>
+      </div>
+      <input type="file" id="onboardAvatarInput" accept="image/*" hidden>
+    </div>
+    <label class="field">
+      <span class="field-label"><span data-i18n="account.username">Username</span><span class="req" data-i18n="common.required">required</span></span>
+      <input type="text" id="onboardUsername" maxlength="20" autocomplete="username" data-i18n-ph="account.usernamePh" placeholder="yourname">
+      <span class="micro" data-i18n="account.usernameHint">3–20 characters. lowercase letters, numbers, dot or underscore.</span>
+    </label>
+    <label class="field">
+      <span class="field-label"><span data-i18n="account.name">Display name</span><span class="opt" data-i18n="common.optional">optional</span></span>
+      <input type="text" id="onboardName" maxlength="30" data-i18n-ph="account.namePh" placeholder="What should we call you?">
+    </label>
+    <label class="field">
+      <span class="field-label"><span data-i18n="account.bio">Bio</span><span class="opt" data-i18n="common.optional">optional</span></span>
+      <input type="text" id="onboardBio" maxlength="80" data-i18n-ph="account.bioPh" placeholder="One line about your sticker taste">
+    </label>
+    <p class="account-error" id="onboardError" hidden></p>
+    <button class="btn btn-yellow btn-block" id="onboardCreate" type="button"><svg class="ico"><use href="#i-check"/></svg><span data-i18n="account.create">Sign up free</span></button>
+    <button class="btn btn-ghost btn-block" id="onboardLater" type="button" data-close data-i18n="account.later">Maybe later</button>
+    <p class="micro center" data-i18n="account.localNote">Clearing this browser's data removes the profile.</p>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── TUTORIAL ───────────────────────── -->
+<dialog class="sheet tutorial-dialog" id="tutorialDialog" aria-labelledby="tutorialTitle">
+  <div class="sheet-head tut-head">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-dot yellow"></span><span data-i18n="tutorial.eyebrow">quick guide</span></p>
+      <h2 class="display sm" id="tutorialTitle" data-i18n="tutorial.title">Make your first sticker</h2>
+      <p class="micro" data-i18n="tutorial.hint">Optional. Open this any time.</p>
+    </div>
+    <button class="icon-btn sheet-close" data-close data-i18n-title="common.close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="tut-body" id="tutBody">
+    <div class="tut-layout">
+      <div class="tut-shot" id="tutShotWrap">
+        <img class="tut-img" id="tutShot" src="assets/tutorial/step-1.webp" alt="" width="600" height="800" draggable="false">
+        <span class="tut-mark" id="tutMark" hidden></span>
+        <span class="tut-callout" id="tutCallout">Click this!</span>
+        <svg class="tut-arrow" id="tutArrow" aria-hidden="true" hidden><use href="#i-arrow-down"/></svg>
+      </div>
+      <div class="tut-copy" aria-live="polite">
+        <p class="tut-step" id="tutStep">Step 1 of 9</p>
+        <h3 class="subhead" id="tutStepTitle">Pick a photo</h3>
+        <p class="micro" id="tutStepBody">Tap Choose photo to open your gallery.</p>
+        <div class="tut-dots" id="tutDots" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="tut-actions" id="tutActions">
+      <button class="btn btn-ghost" id="tutBack" type="button" data-i18n="tutorial.back">Back</button>
+      <button class="btn btn-yellow btn-grow" id="tutNext" type="button" data-i18n="tutorial.next">Next</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── CONFIRM DIALOG ───────────────────────── -->
+<dialog class="sheet confirm-dialog" id="confirmDialog">
+  <div class="confirm-art" aria-hidden="true">!</div>
+  <h2 class="subhead" id="confirmTitle">Are you sure?</h2>
+  <p class="micro" id="confirmBody"></p>
+  <div class="confirm-actions">
+    <button class="btn btn-ghost" id="confirmNo" data-i18n="common.cancel">Cancel</button>
+    <button class="btn btn-danger" id="confirmYes" data-i18n="common.delete">Delete</button>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
