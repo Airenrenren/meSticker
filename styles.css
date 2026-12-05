@@ -2096,7 +2096,7 @@ dialog.sheet[open]::backdrop { animation: fadeIn .25s ease both; }
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 12px 12px 30px;
+  padding: 14px 14px 62px;
   background: rgb(8 8 10 / .5);
 }
 .cut-crop[hidden] { display: none; }
@@ -2125,13 +2125,32 @@ dialog.sheet[open]::backdrop { animation: fadeIn .25s ease both; }
   box-shadow: 0 0 0 9999px rgb(5 5 7 / .66);
   pointer-events: none;
 }
+/* Corner grips: drag to make the crop bigger or smaller. The ratio never
+   changes, so a corner is enough — no edge handles to guess between. */
+.cut-handle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--yellow);
+  border: 2px solid rgb(8 8 10 / .55);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: nwse-resize;
+}
+.cut-handle[data-handle="nw"] { left: -13px; top: -13px; }
+.cut-handle[data-handle="ne"] { right: -13px; top: -13px; cursor: nesw-resize; }
+.cut-handle[data-handle="sw"] { left: -13px; bottom: -13px; cursor: nesw-resize; }
+.cut-handle[data-handle="se"] { right: -13px; bottom: -13px; }
 .cut-crop-hint {
   position: absolute;
   left: 10px;
   right: 10px;
-  bottom: 7px;
+  bottom: 6px;
   margin: 0;
   text-align: center;
+  font-size: 11.5px;
+  line-height: 1.25;
   color: var(--muted);
 }
 

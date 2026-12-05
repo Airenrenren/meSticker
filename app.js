@@ -35,7 +35,7 @@
   const MAX_LAYERS = 40;
   const SHARE_CACHE = "mst-share";
   const SHARE_KEY = "incoming";
-  const VERSION = "1.8.2";
+  const VERSION = "1.8.3";
   // Feedback has no backend: the Send button hands a prefilled message to the
   // user's mail app. Change this one constant to point somewhere else.
   const FEEDBACK_EMAIL = "maira.workinout@gmail.com";
@@ -2700,17 +2700,21 @@
     mode: "quick",
     style: "flat",
     ratio: 0,
-    // Centre of the "No cut" crop, 0..1 of the source. Only x/y of the frame
-    // move while dragging; the pixels are cut once, on release.
+    // Centre of the "No cut" crop, 0..1 of the source, plus how much of the
+    // largest fitting rect it fills (1 = as big as the image allows). Only the
+    // frame moves while dragging; the pixels are cut once, on release.
     pos: { x: 0.5, y: 0.5 },
+    size: 1,
     cropUrl: "",
     scale: 1,
     busy: false,
     pendingRun: false,
+    pendingSave: false,
     previewUrl: "",
     timer: 0
   };
   let aiModulePromise = null;
+  const MIN_CROP = 0.18;
 
   function openCutout() {
     if (!state.account) {
@@ -2730,10 +2734,12 @@
     cut.source = null;
     cut.result = null;
     cut.pos = { x: 0.5, y: 0.5 };
+    cut.size = 1;
     cut.cropUrl = "";
     cut.scale = 1;
     cut.busy = false;
     cut.pendingRun = false;
+    cut.pendingSave = false;
     cut.previewUrl = "";
     el.cutPreview.hidden = true;
     el.cutPreview.removeAttribute("src");
@@ -2776,7 +2782,21 @@
     });
   }
 
-  // Largest rect of the chosen ratio that fits the source, moved by cut.pos.
+  // Largest rect of a ratio that fits the source. cut.size scales it down.
+  function fitRect(ratio) {
+    const W = cut.source.width;
+    const H = cut.source.height;
+    const r = Number(ratio) || 0;
+    if (!r) return { w: W, h: H };
+    let w = W;
+    let h = W / r;
+    if (h > H) {
+      h = H;
+      w = H * r;
+    }
+    return { w, h };
+  }
+
   function cropRect(ratio) {
     const src = cut.source;
     if (!src) return { x: 0, y: 0, w: 1, h: 1 };
@@ -2784,24 +2804,59 @@
     const H = src.height;
     const r = Number(ratio) || 0;
     if (!r) return { x: 0, y: 0, w: W, h: H };
-    let w = W;
-    let h = W / r;
-    if (h > H) {
-      h = H;
-      w = H * r;
-    }
+    const fit = fitRect(r);
+    const w = clamp(fit.w * clamp(cut.size, MIN_CROP, 1), Math.min(48, fit.w), fit.w);
+    const h = w / r;
     const x = clamp(Math.round(cut.pos.x * W - w / 2), 0, Math.max(0, W - w));
     const y = clamp(Math.round(cut.pos.y * H - h / 2), 0, Math.max(0, H - h));
     return { x, y, w, h };
   }
 
+  // Resize from a corner: the opposite corner stays put and the ratio is kept.
+  function resizeCrop(handle, startRect, dx, dy) {
+    const W = cut.source.width;
+    const H = cut.source.height;
+    const ratio = Number(cut.ratio) || 1;
+    const fit = fitRect(ratio);
+    const ax = handle.includes("w") ? startRect.x + startRect.w : startRect.x;
+    const ay = handle.includes("n") ? startRect.y + startRect.h : startRect.y;
+    const w = startRect.w + (handle.includes("e") ? dx : -dx);
+    // The anchor is the opposite corner, so the free space is the gap between
+    // it and the edge the finger is pulling towards.
+    const roomX = handle.includes("e") ? W - ax : ax;
+    const roomY = handle.includes("n") ? ay : H - ay;
+    const maxW = Math.min(roomX, roomY * ratio, fit.w);
+    const minW = Math.min(maxW, Math.max(48, fit.w * MIN_CROP));
+    const width = clamp(w, minW, maxW);
+    const h = width / ratio;
+    const x = handle.includes("w") ? ax - width : ax;
+    const y = handle.includes("n") ? ay - h : ay;
+    cut.size = clamp(width / fit.w, MIN_CROP, 1);
+    cut.pos = { x: (x + w / 2) / W, y: (y + h / 2) / H };
+    layoutCrop();
+  }
+
   // Size the source preview to the checker and park the frame on the crop.
   function layoutCrop() {
     if (!cut.source || !el.cutCropBox || !el.cutChecker) return;
-    const host = el.cutChecker.getBoundingClientRect();
     const W = cut.source.width;
     const H = cut.source.height;
-    const scale = Math.min((host.width - 26) / W, (host.height - 44) / H);
+    // Measure the padded area of the overlay, not the checker: the hint sits
+    // under the frame and must never be covered by the handles.
+    const overlay = el.cutCrop;
+    let availW = 0;
+    let availH = 0;
+    if (overlay) {
+      const cs = getComputedStyle(overlay);
+      availW = overlay.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      availH = overlay.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    }
+    if (!(availW > 8 && availH > 8)) {
+      const host = el.cutChecker.getBoundingClientRect();
+      availW = host.width - 28;
+      availH = host.height - 76;
+    }
+    const scale = Math.min(availW / W, availH / H);
     cut.scale = scale > 0 ? scale : 1;
     el.cutCropBox.style.width = Math.max(1, Math.round(W * cut.scale)) + "px";
     el.cutCropBox.style.height = Math.max(1, Math.round(H * cut.scale)) + "px";
@@ -2843,7 +2898,7 @@
 
   // "No cut": keep the whole picture, optionally centre-cropped to a ratio, and
   // turn it straight into a sticker. Nothing is erased or trimmed.
-  async function runWhole() {
+  async function runWhole(quiet) {
     if (!cut.source) return;
     if (cut.busy) { cut.pendingRun = true; return; }
     cut.busy = true;
@@ -2864,7 +2919,7 @@
       el.cutSaveBtn.disabled = false;
       el.cutResetBtn.disabled = false;
       el.cutNote.textContent = t("cutout.wholeDone");
-      buzz(6);
+      if (!quiet) buzz(6);
     } catch (err) {
       console.warn(err);
       toast(t("common.error"), "error");
@@ -2875,6 +2930,8 @@
         cut.pendingRun = false;
         if (cut.mode === "whole") runWhole();
         else if (cut.mode === "quick") runQuick(false);
+      } else {
+        flushPendingSave();
       }
     }
   }
@@ -2890,6 +2947,13 @@
   function setCutBusy(on, text) {
     el.cutBusy.hidden = !on;
     if (text) el.cutBusyText.textContent = text;
+  }
+
+  // Save pressed while a cut was still running: keep it instead of dropping it.
+  function flushPendingSave() {
+    if (!cut.pendingSave || cut.busy || !cut.result) return;
+    cut.pendingSave = false;
+    saveCutSticker();
   }
 
   function setCutPreview(canvas) {
@@ -2918,6 +2982,7 @@
       cut.source = canvas;
       cut.result = null;
       cut.pos = { x: 0.5, y: 0.5 };
+      cut.size = 1;
       if (cut.cropUrl) URL.revokeObjectURL(cut.cropUrl);
       cut.cropUrl = "";
       canvas.toBlob((blob) => {
@@ -3292,6 +3357,8 @@
       if (cut.pendingRun) {
         cut.pendingRun = false;
         runQuick(false);
+      } else {
+        flushPendingSave();
       }
     }
   }
@@ -3401,7 +3468,7 @@
       el.cutName.focus();
       return toast(t("cutout.needName"), "error");
     }
-    if (cut.busy) return;
+    if (cut.busy) { cut.pendingSave = true; return; }
     cut.busy = true;
     setCutBusy(true, t("cutout.saving"));
     try {
@@ -3481,8 +3548,12 @@
       if (!btn) return;
       cut.ratio = Number(btn.dataset.ratio) || 0;
       paintRatioButtons(cut.ratio);
-      if (cut.mode === "whole" && cut.source && !cut.busy) runWhole();
-      else syncCutView();
+      if (cut.mode === "whole" && cut.source) {
+        // A run already in flight must not swallow the new ratio.
+        if (cut.busy) cut.pendingRun = true;
+        else runWhole();
+      }
+      syncCutView();
     });
   }
 
@@ -3493,20 +3564,30 @@
     const endDrag = () => {
       if (!drag) return;
       drag = null;
-      runWhole();
+      runWhole(true);
     };
     el.cutCropBox.addEventListener("pointerdown", (e) => {
       if (!cut.source || el.cutCrop.hidden) return;
-      drag = { x: e.clientX, y: e.clientY };
+      const handle = e.target.closest("[data-handle]");
+      drag = handle
+        ? { mode: "resize", handle: handle.dataset.handle, x: e.clientX, y: e.clientY, rect: cropRect(cut.ratio) }
+        : { mode: "move", x: e.clientX, y: e.clientY };
       try { el.cutCropBox.setPointerCapture(e.pointerId); } catch (_) {}
       el.cutCropBox.focus({ preventScroll: true });
       e.preventDefault();
     });
     el.cutCropBox.addEventListener("pointermove", (e) => {
       if (!drag) return;
-      moveCropBy((e.clientX - drag.x) / cut.scale, (e.clientY - drag.y) / cut.scale);
-      drag.x = e.clientX;
-      drag.y = e.clientY;
+      const dx = (e.clientX - drag.x) / cut.scale;
+      const dy = (e.clientY - drag.y) / cut.scale;
+      if (drag.mode === "resize") {
+        // Measured from the rect captured on pointerdown, so the drag never drifts.
+        resizeCrop(drag.handle, drag.rect, dx, dy);
+      } else {
+        moveCropBy(dx, dy);
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+      }
       e.preventDefault();
     });
     el.cutCropBox.addEventListener("pointerup", endDrag);
@@ -3518,7 +3599,7 @@
       if (!dir) return;
       e.preventDefault();
       moveCropBy(dir[0] * cut.source.width * step, dir[1] * cut.source.height * step);
-      runWhole();
+      runWhole(true);
     });
   }
 

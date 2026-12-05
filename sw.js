@@ -1,6 +1,6 @@
 /* meSticker — cache-first shell.
    Bump CACHE on every deploy or clients keep the old build. */
-const CACHE = "mst-shell-v20";
+const CACHE = "mst-shell-v21";
 const SHARE_CACHE = "mst-share";
 const SHARE_KEY = "incoming";
 // Code that must never lag behind the markup. Heavy art/fonts stay cache-first.

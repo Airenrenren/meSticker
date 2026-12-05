@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="1.8.2">
+<html lang="en" data-build="1.8.3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -482,7 +482,7 @@
         <h2 class="subhead"><svg class="ico"><use href="#i-info"/></svg><span data-i18n="settings.about">About</span></h2>
         <p data-i18n="settings.aboutBody">A tiny sticker studio for anime fans. Vanilla JS, no build step, no server. Cut a character out of any frame, stick it on your photo, post it.</p>
         <p class="micro" data-i18n="settings.credits">Starter art: Light Yagami chibi fan art. Death Note belongs to its creators; this is an unofficial fan project. Fonts by Google Fonts. AI cutout runs on-device.</p>
-        <p class="micro version">v<span id="appVersion">1.8.2</span> · <span data-i18n="settings.made">made for the group chat</span></p>
+        <p class="micro version">v<span id="appVersion">1.8.3</span> · <span data-i18n="settings.made">made for the group chat</span></p>
         <p class="creator-credit" data-i18n="settings.creator">by Airen Hanaru</p>
       </section>
     </div>
@@ -518,9 +518,14 @@
         <div class="cut-crop" id="cutCrop" hidden>
           <div class="cut-crop-box" id="cutCropBox" tabindex="0" role="application" aria-label="Crop position">
             <img id="cutCropImg" alt="" draggable="false">
-            <div class="cut-crop-frame" id="cutCropFrame"></div>
+            <div class="cut-crop-frame" id="cutCropFrame">
+              <span class="cut-handle" data-handle="nw"></span>
+              <span class="cut-handle" data-handle="ne"></span>
+              <span class="cut-handle" data-handle="sw"></span>
+              <span class="cut-handle" data-handle="se"></span>
+            </div>
           </div>
-          <p class="micro cut-crop-hint" data-i18n="cutout.wholeDrag">Drag the box to choose which part stays.</p>
+          <p class="micro cut-crop-hint" data-i18n="cutout.wholeDrag">Drag to move, pull a corner to resize.</p>
         </div>
         <div class="cut-placeholder" id="cutPlaceholder">
           <div class="cut-glyph" aria-hidden="true">✂</div>
