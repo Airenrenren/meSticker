@@ -20,6 +20,39 @@
   src: url("assets/fonts/silkscreen-700.woff2") format("woff2");
 }
 
+/* OFL faces, self-hosted so they survive offline (see *-OFL.txt). */
+@font-face {
+  font-family: "Meow Script";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/meow-script-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Henny Penny";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/henny-penny-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bagel Fat One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/bagel-fat-one-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/bodoni-moda-700.woff2") format("woff2");
+}
+
 :root {
   --bg: #070708;
   --bg-2: #0b0b0e;
@@ -47,6 +80,10 @@
   --f-sub: "Baloo 2", "Trebuchet MS", sans-serif;
   --f-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --f-pixel: "Silkscreen", "Courier New", monospace;
+  --f-curl: "Meow Script", "Comic Sans MS", cursive;
+  --f-crumb: "Henny Penny", Georgia, serif;
+  --f-fat: "Bagel Fat One", "Baloo 2", sans-serif;
+  --f-chic: "Bodoni Moda", "Times New Roman", serif;
   --topbar: 74px;
   --tabbar: 72px;
 }
@@ -805,6 +842,21 @@ a { color: inherit; }
   gap: 8px;
 }
 .brush-head .field-label { margin: 0; }
+.brush-head-tools { display: flex; align-items: center; gap: 6px; }
+.brush-custom {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / .22);
+  background: var(--sw, conic-gradient(from 0deg, #ffd447, #ff7ab8, #b78bff, #6cc7ff, #3ed6c4, #7ee787, #ffd447));
+  box-shadow: 0 0 0 2px rgb(7 7 8 / .55), inset 0 0 0 1px rgb(255 255 255 / .22);
+  transition: transform .14s, box-shadow .14s;
+}
+.brush-custom:hover { transform: scale(1.1); }
+.brush-custom.is-active {
+  box-shadow: 0 0 0 2px var(--yellow), inset 0 0 0 1px rgb(255 255 255 / .22);
+  transform: scale(1.08);
+}
 .brush-close { width: 26px; height: 26px; }
 .brush-close .ico { width: 13px; height: 13px; }
 
@@ -1192,6 +1244,18 @@ a { color: inherit; }
 }
 
 .swatch:hover { transform: scale(1.12); }
+/* Opens the system colour picker; the ring turns into the chosen colour. */
+.swatch-custom { box-shadow: inset 0 0 0 2px #0b0b0e, 0 0 0 1px rgb(255 255 255 / .25); }
+
+.color-input {
+  position: fixed;
+  left: -9999px;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
 .swatch.is-active { border-color: var(--yellow); transform: scale(1.08); }
 
 .micro-inline { font-size: 10px; color: var(--muted-2); letter-spacing: .04em; }
@@ -2529,6 +2593,10 @@ dialog.sheet.text-dialog { width: min(600px, calc(100vw - 24px)); }
 #textPreview.font-sub { font-family: var(--f-sub); font-weight: 800; }
 #textPreview.font-body { font-family: var(--f-body); font-weight: 700; letter-spacing: -.02em; }
 #textPreview.font-pixel { font-family: var(--f-pixel); font-weight: 400; letter-spacing: .01em; }
+#textPreview.font-curl { font-family: var(--f-curl); font-weight: 400; font-size: clamp(30px, 6vw, 48px); }
+#textPreview.font-crumb { font-family: var(--f-crumb); font-weight: 400; }
+#textPreview.font-fat { font-family: var(--f-fat); font-weight: 400; letter-spacing: .01em; }
+#textPreview.font-chic { font-family: var(--f-chic); font-weight: 700; letter-spacing: .02em; }
 
 .text-actions { display: flex; gap: 8px; }
 

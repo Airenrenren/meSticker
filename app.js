@@ -35,7 +35,7 @@
   const MAX_LAYERS = 40;
   const SHARE_CACHE = "mst-share";
   const SHARE_KEY = "incoming";
-  const VERSION = "1.8.3";
+  const VERSION = "1.8.4";
   // Feedback has no backend: the Send button hands a prefilled message to the
   // user's mail app. Change this one constant to point somewhere else.
   const FEEDBACK_EMAIL = "maira.workinout@gmail.com";
@@ -202,6 +202,9 @@
     cutRatios: $("#cutRatios"),
     cutRatioOpts: $("#cutRatioOpts"),
     cutSliders: $("#cutSliders"),
+    brushCustomBtn: $("#brushCustomBtn"),
+    brushCustomInput: $("#brushCustomInput"),
+    textCustomInput: $("#textCustomInput"),
     brushBtn: $("#brushBtn"),
     stageRail: $("#stageRail"),
     brushBar: $("#brushBar"),
@@ -619,8 +622,20 @@
     display: { family: '"Rock Salt", "Comic Sans MS", cursive', weight: 400 },
     sub: { family: '"Baloo 2", "Trebuchet MS", sans-serif', weight: 800 },
     body: { family: '"Space Grotesk", system-ui, sans-serif', weight: 700 },
-    pixel: { family: '"Silkscreen", "Courier New", monospace', weight: 400 }
+    pixel: { family: '"Silkscreen", "Courier New", monospace', weight: 400 },
+    curl: { family: '"Meow Script", "Comic Sans MS", cursive', weight: 400 },
+    crumb: { family: '"Henny Penny", Georgia, serif', weight: 400 },
+    fat: { family: '"Bagel Fat One", "Baloo 2", sans-serif', weight: 400 },
+    chic: { family: '"Bodoni Moda", "Times New Roman", serif', weight: 700 }
   };
+
+  // Canvas keeps the fallback until the face lands, and then never repaints
+  // itself, so ask for it explicitly when it is picked.
+  function loadFontFace(key) {
+    const f = FONTS[key];
+    if (!f || !document.fonts || !document.fonts.load) return Promise.resolve();
+    return document.fonts.load(f.weight + " 24px " + f.family).catch(() => {});
+  }
 
   function fontSpec(layer, size) {
     const f = FONTS[layer.font] || FONTS.display;
@@ -1290,9 +1305,17 @@
       el.selName.textContent = (layer.text || "").replace(/\n/g, " ").slice(0, 28) || t("text.title");
       el.textControls.hidden = false;
       el.borderRow.hidden = true;
+      let textPreset = false;
       $$(".swatch", el.textSwatches).forEach((b) => {
-        b.classList.toggle("is-active", (b.dataset.color || "").toLowerCase() === (layer.color || "").toLowerCase());
+        const hit = (b.dataset.color || "").toLowerCase() === (layer.color || "").toLowerCase();
+        if (hit) textPreset = true;
+        b.classList.toggle("is-active", hit);
       });
+      const chip = el.textSwatches.querySelector(".swatch-custom");
+      if (chip) {
+        chip.classList.toggle("is-active", !textPreset);
+        chip.style.setProperty("--sw", textPreset ? RAINBOW : (layer.color || RAINBOW));
+      }
     }
     const locked = !!layer.locked;
     const hidden = !!layer.hidden;
@@ -1775,6 +1798,12 @@
     const layer = selectedLayer();
     if (!swatch || !layer || layer.kind !== "text") return;
     if (editBlocked(layer)) return;
+    if (swatch.dataset.custom) {
+      // Snapshot before the picker opens: every live tweak belongs to this edit.
+      pushHistory();
+      openTextCustom("layer", layer.color);
+      return;
+    }
     pushHistory();
     layer.color = swatch.dataset.color;
     draw();
@@ -2112,11 +2141,27 @@
     draw();
   }
 
+  const RAINBOW = "conic-gradient(from 0deg, #ffd447, #ff7ab8, #b78bff, #6cc7ff, #3ed6c4, #7ee787, #ffd447)";
+
+  // A colour that is not one of the presets lights the custom chip instead.
+  function markCustom(btn, hex) {
+    if (!btn) return;
+    btn.style.setProperty("--sw", hex);
+    btn.classList.add("is-active");
+  }
+
   function paintBrushButtons() {
+    let preset = false;
     if (el.brushColors) {
       $$(".brush-swatch", el.brushColors).forEach((b) => {
-        b.classList.toggle("is-active", (b.dataset.color || "").toLowerCase() === brushDraft.color.toLowerCase());
+        const hit = (b.dataset.color || "").toLowerCase() === brushDraft.color.toLowerCase();
+        if (hit) preset = true;
+        b.classList.toggle("is-active", hit);
       });
+    }
+    if (el.brushCustomBtn) {
+      el.brushCustomBtn.classList.toggle("is-active", !preset);
+      el.brushCustomBtn.style.setProperty("--sw", preset ? RAINBOW : brushDraft.color);
     }
     if (el.brushDot) el.brushDot.style.background = brushDraft.erase ? "#3a3a44" : brushDraft.color;
     if (el.brushErase) {
@@ -2216,6 +2261,18 @@
       brushDraft.erase = false;
       paintBrushButtons();
       buzz(4);
+    });
+  }
+  if (el.brushCustomBtn && el.brushCustomInput) {
+    el.brushCustomBtn.addEventListener("click", () => {
+      // The native picker needs a #rrggbb value; anything else starts from yellow.
+      el.brushCustomInput.value = /^#[0-9a-f]{6}$/i.test(brushDraft.color) ? brushDraft.color : "#ffd447";
+      el.brushCustomInput.click();
+    });
+    el.brushCustomInput.addEventListener("input", () => {
+      brushDraft.color = el.brushCustomInput.value;
+      brushDraft.erase = false;
+      paintBrushButtons();
     });
   }
   if (el.brushSize) {
@@ -3662,7 +3719,18 @@
     el.textContent.value = layer ? layer.text : "";
     el.textOutline.checked = textDraft.outline;
     $$(".font-opt", el.fontPicker).forEach((b) => b.classList.toggle("is-active", b.dataset.font === textDraft.font));
-    $$(".swatch", el.colorPicker).forEach((b) => b.classList.toggle("is-active", (b.dataset.color || "").toLowerCase() === textDraft.color.toLowerCase()));
+    let draftPreset = false;
+    $$(".swatch", el.colorPicker).forEach((b) => {
+      const hit = (b.dataset.color || "").toLowerCase() === textDraft.color.toLowerCase();
+      if (hit) draftPreset = true;
+      b.classList.toggle("is-active", hit);
+    });
+    const draftChip = el.colorPicker.querySelector(".swatch-custom");
+    if (draftChip) {
+      draftChip.classList.toggle("is-active", !draftPreset);
+      draftChip.style.setProperty("--sw", draftPreset ? RAINBOW : textDraft.color);
+    }
+    loadFontFace(textDraft.font).then(updateTextPreview);
     el.textDialogTitle.textContent = t(layer ? "text.editTitle" : "text.title");
     el.textSaveBtn.querySelector("span").textContent = t(layer ? "text.update" : "text.add");
     updateTextPreview();
@@ -3680,12 +3748,51 @@
     textDraft.font = btn.dataset.font;
     $$(".font-opt", el.fontPicker).forEach((b) => b.classList.toggle("is-active", b === btn));
     updateTextPreview();
+    loadFontFace(textDraft.font).then(updateTextPreview);
   });
   el.colorPicker.addEventListener("click", (e) => {
+    const custom = e.target.closest("[data-custom]");
+    if (custom) {
+      openTextCustom("draft", textDraft.color);
+      return;
+    }
     const btn = e.target.closest("[data-color]");
     if (!btn) return;
     textDraft.color = btn.dataset.color;
     $$(".swatch", el.colorPicker).forEach((b) => b.classList.toggle("is-active", b === btn));
+    const chip = el.colorPicker.querySelector(".swatch-custom");
+    if (chip) {
+      chip.classList.remove("is-active");
+      chip.style.setProperty("--sw", RAINBOW);
+    }
+    updateTextPreview();
+  });
+
+  // One native colour input serves both the dialog draft and the inspector row.
+  let textCustomTarget = "draft";
+
+  function openTextCustom(target, current) {
+    textCustomTarget = target === "layer" ? "layer" : "draft";
+    el.textCustomInput.value = /^#[0-9a-f]{6}$/i.test(current || "") ? current : "#ff7ab8";
+    el.textCustomInput.click();
+  }
+
+  el.textCustomInput.addEventListener("input", () => {
+    const hex = el.textCustomInput.value;
+    if (textCustomTarget === "layer") {
+      const layer = selectedLayer();
+      if (!layer || layer.kind !== "text" || editBlocked(layer)) return;
+      layer.color = hex;
+      draw();
+      updateInspector();
+      return;
+    }
+    textDraft.color = hex;
+    const chip = el.colorPicker.querySelector(".swatch-custom");
+    if (chip) {
+      $$(".swatch[data-color]", el.colorPicker).forEach((b) => b.classList.remove("is-active"));
+      markCustom(chip, hex);
+    }
     updateTextPreview();
   });
   el.textOutline.addEventListener("change", () => {

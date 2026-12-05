@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-build="1.8.3">
+<html lang="en" data-build="1.8.4">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -174,9 +174,12 @@
             <div class="brush-bar" id="brushBar" hidden>
               <div class="brush-head">
                 <span class="field-label" data-i18n="brush.color">Colour</span>
-                <button class="icon-btn brush-close" id="brushClose" type="button" aria-label="Close">
-                  <svg class="ico"><use href="#i-x"/></svg>
-                </button>
+                <div class="brush-head-tools">
+                  <button class="brush-custom" id="brushCustomBtn" type="button" data-i18n-aria="brush.custom" aria-label="Custom colour"></button>
+                  <button class="icon-btn brush-close" id="brushClose" type="button" aria-label="Close">
+                    <svg class="ico"><use href="#i-x"/></svg>
+                  </button>
+                </div>
               </div>
               <div class="brush-colors" id="brushColors" role="group" data-i18n-aria="brush.color">
                 <button class="brush-swatch is-active" type="button" data-color="#ffd447" style="--sw:#ffd447" data-i18n-aria="brush.cYellow"></button>
@@ -275,6 +278,7 @@
               <button class="swatch" data-color="#ff7ab8" style="--sw:#ff7ab8" aria-label="Pink"></button>
               <button class="swatch" data-color="#7ee787" style="--sw:#7ee787" aria-label="Green"></button>
               <button class="swatch" data-color="#08080a" style="--sw:#08080a" aria-label="Black"></button>
+              <button class="swatch swatch-custom" data-custom="layer" type="button" style="--sw:conic-gradient(from 0deg, #ffd447, #ff7ab8, #b78bff, #6cc7ff, #3ed6c4, #7ee787, #ffd447)" data-i18n-aria="text.custom" aria-label="Custom colour"></button>
             </div>
           </div>
 
@@ -482,7 +486,7 @@
         <h2 class="subhead"><svg class="ico"><use href="#i-info"/></svg><span data-i18n="settings.about">About</span></h2>
         <p data-i18n="settings.aboutBody">A tiny sticker studio for anime fans. Vanilla JS, no build step, no server. Cut a character out of any frame, stick it on your photo, post it.</p>
         <p class="micro" data-i18n="settings.credits">Starter art: Light Yagami chibi fan art. Death Note belongs to its creators; this is an unofficial fan project. Fonts by Google Fonts. AI cutout runs on-device.</p>
-        <p class="micro version">v<span id="appVersion">1.8.3</span> · <span data-i18n="settings.made">made for the group chat</span></p>
+        <p class="micro version">v<span id="appVersion">1.8.4</span> · <span data-i18n="settings.made">made for the group chat</span></p>
         <p class="creator-credit" data-i18n="settings.creator">by Airen Hanaru</p>
       </section>
     </div>
@@ -708,6 +712,10 @@
         <button class="font-opt" data-font="sub"><span style="font-family:var(--f-sub);font-weight:800">Kira</span><small data-i18n="text.fontSub">bubble</small></button>
         <button class="font-opt" data-font="body"><span style="font-family:var(--f-body);font-weight:700">Kira</span><small data-i18n="text.fontBody">clean</small></button>
         <button class="font-opt" data-font="pixel"><span style="font-family:var(--f-pixel);font-size:16px">KIRA</span><small data-i18n="text.fontPixel">pixel</small></button>
+        <button class="font-opt" data-font="curl"><span style="font-family:var(--f-curl);font-size:34px">Kira</span><small data-i18n="text.fontCurl">curl</small></button>
+        <button class="font-opt" data-font="crumb"><span style="font-family:var(--f-crumb);font-size:22px">Kira</span><small data-i18n="text.fontCrumb">story</small></button>
+        <button class="font-opt" data-font="fat"><span style="font-family:var(--f-fat);font-size:17px">Kira</span><small data-i18n="text.fontFat">fat</small></button>
+        <button class="font-opt" data-font="chic"><span style="font-family:var(--f-chic);font-weight:700;font-size:24px">Kira</span><small data-i18n="text.fontChic">chic</small></button>
       </div>
     </div>
     <div class="field-row">
@@ -719,6 +727,7 @@
           <button class="swatch" data-color="#ff7ab8" style="--sw:#ff7ab8" aria-label="Pink"></button>
           <button class="swatch" data-color="#7ee787" style="--sw:#7ee787" aria-label="Green"></button>
           <button class="swatch" data-color="#08080a" style="--sw:#08080a" aria-label="Black"></button>
+          <button class="swatch swatch-custom" data-custom="draft" type="button" style="--sw:conic-gradient(from 0deg, #ffd447, #ff7ab8, #b78bff, #6cc7ff, #3ed6c4, #7ee787, #ffd447)" data-i18n-aria="text.custom" aria-label="Custom colour"></button>
         </div>
       </div>
       <label class="switch-row tight text-outline">
@@ -873,6 +882,9 @@
 </dialog>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
+
+<input type="color" id="textCustomInput" class="color-input" tabindex="-1" aria-hidden="true" value="#ff7ab8">
+<input type="color" id="brushCustomInput" class="color-input" tabindex="-1" aria-hidden="true" value="#ffd447">
 
 <script src="i18n.js"></script>
 <script src="app.js"></script>

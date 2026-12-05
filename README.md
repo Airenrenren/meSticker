@@ -49,9 +49,11 @@ Everything runs in the browser. One local profile, no upload, no build step.
   the copy follow the current app language. Swipe or use the arrow keys. The last
   step is a dead end on purpose — it shows the X only, so the guide never jumps
   into the cutout.
-- **Text layers** — four fonts (scratch / bubble / clean / pixel), five colours,
-  optional outline, up to four lines, editable again by double-tapping the layer.
-  The pixel face is Silkscreen, self-hosted so it keeps working offline.
+- **Text layers** — eight fonts (scratch / bubble / clean / pixel / curl / story /
+  fat / chic), any colour through the rainbow chip, optional outline, up to four
+  lines, editable again by double-tapping the layer. The picture fonts
+  (Silkscreen, Meow Script, Henny Penny, Bagel Fat One, Bodoni Moda) are
+  self-hosted under the SIL Open Font License so they keep working offline.
 - **Discover** — the starter pack plus anything you publish. Search, filter,
   like, preview, and place a sticker straight into the editor.
 - **My stickers** — local drafts and published cutouts, stored in IndexedDB.
@@ -85,7 +87,7 @@ Everything runs in the browser. One local profile, no upload, no build step.
 | `manifest.webmanifest` | PWA metadata, install icons, shortcuts. |
 | `icon*.svg/png` | App icons (pink sticker + yellow star). |
 | `assets/stickers/` | Sixteen starter cutouts — four Light, three Misa, nine Death Note / chibi (WebP, transparent) + thumbs. |
-| `assets/fonts/` | Silkscreen WOFF2 (SIL OFL) for the pixel text face. |
+| `assets/fonts/` | Five self-hosted WOFF2 faces (SIL OFL, one `*-OFL.txt` each): Silkscreen, Meow Script, Henny Penny, Bagel Fat One, Bodoni Moda. |
 
 ## Run locally
 
@@ -119,7 +121,8 @@ Activity) or Capacitor; both reuse the same static files and manifest.
 
 Starter art is unofficial *Death Note* fan art — Light Yagami, Misa Amane, Mello, Near
 and L. *Death Note* belongs to its creators; this is a fan project. Fonts: Rock Salt,
-Baloo 2 and Space Grotesk from Google Fonts, plus Silkscreen (SIL Open Font License)
-self-hosted in `assets/fonts/`. Icons and vector stickers are drawn in-house.
+Baloo 2 and Space Grotesk from Google Fonts, plus Silkscreen, Meow Script, Henny Penny,
+Bagel Fat One and Bodoni Moda (SIL Open Font License) self-hosted in `assets/fonts/`.
+Icons and vector stickers are drawn in-house.
 
 Created by **Airen Hanaru**.

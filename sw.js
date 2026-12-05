@@ -1,6 +1,6 @@
 /* meSticker — cache-first shell.
    Bump CACHE on every deploy or clients keep the old build. */
-const CACHE = "mst-shell-v21";
+const CACHE = "mst-shell-v22";
 const SHARE_CACHE = "mst-share";
 const SHARE_KEY = "incoming";
 // Code that must never lag behind the markup. Heavy art/fonts stay cache-first.
@@ -59,7 +59,11 @@ const ASSETS = [
   "assets/tutorial/step-8.webp",
   "assets/tutorial/step-9.webp",
   "assets/fonts/silkscreen-400.woff2",
-  "assets/fonts/silkscreen-700.woff2"
+  "assets/fonts/silkscreen-700.woff2",
+  "assets/fonts/meow-script-400.woff2",
+  "assets/fonts/henny-penny-400.woff2",
+  "assets/fonts/bagel-fat-one-400.woff2",
+  "assets/fonts/bodoni-moda-700.woff2"
 ];
 
 self.addEventListener("install", (event) => {
