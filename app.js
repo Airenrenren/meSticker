@@ -35,7 +35,7 @@
   const MAX_LAYERS = 40;
   const SHARE_CACHE = "mst-share";
   const SHARE_KEY = "incoming";
-  const VERSION = "1.8.1";
+  const VERSION = "1.8.2";
   // Feedback has no backend: the Send button hands a prefilled message to the
   // user's mail app. Change this one constant to point somewhere else.
   const FEEDBACK_EMAIL = "maira.workinout@gmail.com";
@@ -189,6 +189,10 @@
     cutPickBtn: $("#cutPickBtn"),
     cutChecker: $("#cutChecker"),
     cutPreview: $("#cutPreview"),
+    cutCrop: $("#cutCrop"),
+    cutCropBox: $("#cutCropBox"),
+    cutCropImg: $("#cutCropImg"),
+    cutCropFrame: $("#cutCropFrame"),
     cutPlaceholder: $("#cutPlaceholder"),
     cutBusy: $("#cutBusy"),
     cutBusyText: $("#cutBusyText"),
@@ -2696,6 +2700,11 @@
     mode: "quick",
     style: "flat",
     ratio: 0,
+    // Centre of the "No cut" crop, 0..1 of the source. Only x/y of the frame
+    // move while dragging; the pixels are cut once, on release.
+    pos: { x: 0.5, y: 0.5 },
+    cropUrl: "",
+    scale: 1,
     busy: false,
     pendingRun: false,
     previewUrl: "",
@@ -2710,19 +2719,26 @@
     }
     if (!cut.source) resetCut();
     openDialog(el.cutoutDialog);
+    syncCutView();
   }
 
   function resetCut() {
     clearTimeout(cut.timer);
     if (cut.previewUrl) URL.revokeObjectURL(cut.previewUrl);
+    if (cut.cropUrl) URL.revokeObjectURL(cut.cropUrl);
     cut.file = null;
     cut.source = null;
     cut.result = null;
+    cut.pos = { x: 0.5, y: 0.5 };
+    cut.cropUrl = "";
+    cut.scale = 1;
     cut.busy = false;
     cut.pendingRun = false;
     cut.previewUrl = "";
     el.cutPreview.hidden = true;
     el.cutPreview.removeAttribute("src");
+    if (el.cutCrop) el.cutCrop.hidden = true;
+    if (el.cutCropImg) el.cutCropImg.removeAttribute("src");
     el.cutPlaceholder.hidden = false;
     el.cutSaveBtn.disabled = true;
     el.cutResetBtn.disabled = true;
@@ -2750,6 +2766,7 @@
     el.cutSliders.style.display = mode === "quick" ? "" : "none";
     if (el.cutStyles) el.cutStyles.hidden = mode !== "quick";
     if (el.cutRatios) el.cutRatios.hidden = mode !== "whole";
+    syncCutView();
   }
 
   function paintRatioButtons(ratio) {
@@ -2757,6 +2774,71 @@
     $$(".size-opt", el.cutRatioOpts).forEach((b) => {
       b.classList.toggle("is-active", (Number(b.dataset.ratio) || 0) === (Number(ratio) || 0));
     });
+  }
+
+  // Largest rect of the chosen ratio that fits the source, moved by cut.pos.
+  function cropRect(ratio) {
+    const src = cut.source;
+    if (!src) return { x: 0, y: 0, w: 1, h: 1 };
+    const W = src.width;
+    const H = src.height;
+    const r = Number(ratio) || 0;
+    if (!r) return { x: 0, y: 0, w: W, h: H };
+    let w = W;
+    let h = W / r;
+    if (h > H) {
+      h = H;
+      w = H * r;
+    }
+    const x = clamp(Math.round(cut.pos.x * W - w / 2), 0, Math.max(0, W - w));
+    const y = clamp(Math.round(cut.pos.y * H - h / 2), 0, Math.max(0, H - h));
+    return { x, y, w, h };
+  }
+
+  // Size the source preview to the checker and park the frame on the crop.
+  function layoutCrop() {
+    if (!cut.source || !el.cutCropBox || !el.cutChecker) return;
+    const host = el.cutChecker.getBoundingClientRect();
+    const W = cut.source.width;
+    const H = cut.source.height;
+    const scale = Math.min((host.width - 26) / W, (host.height - 44) / H);
+    cut.scale = scale > 0 ? scale : 1;
+    el.cutCropBox.style.width = Math.max(1, Math.round(W * cut.scale)) + "px";
+    el.cutCropBox.style.height = Math.max(1, Math.round(H * cut.scale)) + "px";
+    const r = cropRect(cut.ratio);
+    const f = el.cutCropFrame;
+    if (!f) return;
+    f.style.left = Math.round(r.x * cut.scale) + "px";
+    f.style.top = Math.round(r.y * cut.scale) + "px";
+    f.style.width = Math.round(r.w * cut.scale) + "px";
+    f.style.height = Math.round(r.h * cut.scale) + "px";
+  }
+
+  // The framing view only makes sense in "No cut" with a ratio picked.
+  function syncCutView() {
+    const on = cut.mode === "whole" && !!cut.source && Number(cut.ratio) > 0;
+    if (el.cutCrop) el.cutCrop.hidden = !on;
+    if (!on) {
+      if (el.cutPreview && cut.result) el.cutPreview.hidden = false;
+      return;
+    }
+    if (el.cutPreview) el.cutPreview.hidden = true;
+    if (el.cutCropImg && cut.cropUrl && el.cutCropImg.getAttribute("src") !== cut.cropUrl) {
+      el.cutCropImg.src = cut.cropUrl;
+    }
+    layoutCrop();
+  }
+
+  function moveCropBy(dx, dy) {
+    if (!cut.source) return;
+    const W = cut.source.width;
+    const H = cut.source.height;
+    const r = cropRect(cut.ratio);
+    const halfX = r.w / 2 / W;
+    const halfY = r.h / 2 / H;
+    cut.pos.x = clamp(cut.pos.x + dx / W, halfX, 1 - halfX);
+    cut.pos.y = clamp(cut.pos.y + dy / H, halfY, 1 - halfY);
+    layoutCrop();
   }
 
   // "No cut": keep the whole picture, optionally centre-cropped to a ratio, and
@@ -2771,24 +2853,14 @@
     await new Promise((r) => setTimeout(r, 60));
     try {
       const src = cut.source;
-      const ratio = Number(cut.ratio) || 0;
-      let x = 0, y = 0, w = src.width, h = src.height;
-      if (ratio) {
-        w = src.width;
-        h = w / ratio;
-        if (h > src.height) {
-          h = src.height;
-          w = h * ratio;
-        }
-        x = Math.round((src.width - w) / 2);
-        y = Math.round((src.height - h) / 2);
-      }
+      const rect = cropRect(cut.ratio);
       const out = document.createElement("canvas");
-      out.width = Math.max(1, Math.round(w));
-      out.height = Math.max(1, Math.round(h));
-      out.getContext("2d").drawImage(src, x, y, out.width, out.height, 0, 0, out.width, out.height);
+      out.width = Math.max(1, Math.round(rect.w));
+      out.height = Math.max(1, Math.round(rect.h));
+      out.getContext("2d").drawImage(src, rect.x, rect.y, out.width, out.height, 0, 0, out.width, out.height);
       cut.result = out;
       await setCutPreview(out);
+      syncCutView();
       el.cutSaveBtn.disabled = false;
       el.cutResetBtn.disabled = false;
       el.cutNote.textContent = t("cutout.wholeDone");
@@ -2845,6 +2917,14 @@
       cut.file = file;
       cut.source = canvas;
       cut.result = null;
+      cut.pos = { x: 0.5, y: 0.5 };
+      if (cut.cropUrl) URL.revokeObjectURL(cut.cropUrl);
+      cut.cropUrl = "";
+      canvas.toBlob((blob) => {
+        if (!blob || cut.source !== canvas) return;
+        cut.cropUrl = URL.createObjectURL(blob);
+        if (!el.cutCrop.hidden) syncCutView();
+      }, "image/webp", 0.9);
       el.cutSaveBtn.disabled = true;
       el.cutResetBtn.disabled = false;
       if (!el.cutName.value.trim()) {
@@ -3352,6 +3432,7 @@
       cut.previewUrl = "";
       el.cutPreview.hidden = true;
       el.cutPreview.removeAttribute("src");
+      if (el.cutCrop) el.cutCrop.hidden = true;
       el.cutPlaceholder.hidden = false;
       el.cutSaveBtn.disabled = true;
       el.cutResetBtn.disabled = true;
@@ -3401,8 +3482,49 @@
       cut.ratio = Number(btn.dataset.ratio) || 0;
       paintRatioButtons(cut.ratio);
       if (cut.mode === "whole" && cut.source && !cut.busy) runWhole();
+      else syncCutView();
     });
   }
+
+  // Move the crop frame. Dragging only touches CSS; the pixels are cut once
+  // when the finger lifts, so a slow phone never renders a canvas per frame.
+  if (el.cutCropBox) {
+    let drag = null;
+    const endDrag = () => {
+      if (!drag) return;
+      drag = null;
+      runWhole();
+    };
+    el.cutCropBox.addEventListener("pointerdown", (e) => {
+      if (!cut.source || el.cutCrop.hidden) return;
+      drag = { x: e.clientX, y: e.clientY };
+      try { el.cutCropBox.setPointerCapture(e.pointerId); } catch (_) {}
+      el.cutCropBox.focus({ preventScroll: true });
+      e.preventDefault();
+    });
+    el.cutCropBox.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      moveCropBy((e.clientX - drag.x) / cut.scale, (e.clientY - drag.y) / cut.scale);
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      e.preventDefault();
+    });
+    el.cutCropBox.addEventListener("pointerup", endDrag);
+    el.cutCropBox.addEventListener("pointercancel", endDrag);
+    el.cutCropBox.addEventListener("keydown", (e) => {
+      if (!cut.source || el.cutCrop.hidden) return;
+      const step = e.shiftKey ? 0.1 : 0.02;
+      const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!dir) return;
+      e.preventDefault();
+      moveCropBy(dir[0] * cut.source.width * step, dir[1] * cut.source.height * step);
+      runWhole();
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    if (el.cutCrop && !el.cutCrop.hidden) layoutCrop();
+  });
 
   $$(".cut-style", el.cutStyleOpts).forEach((btn) => {
     btn.addEventListener("click", () => {

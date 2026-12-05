@@ -2089,6 +2089,52 @@ dialog.sheet[open]::backdrop { animation: fadeIn .25s ease both; }
 
 #cutPreview { max-width: 86%; max-height: 86%; object-fit: contain; filter: drop-shadow(0 10px 22px rgb(0 0 0 / .5)); }
 
+/* No cut + a ratio: the source stays put and a movable frame shows what will
+   be kept. Only the frame moves while dragging, so this stays cheap. */
+.cut-crop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px 12px 30px;
+  background: rgb(8 8 10 / .5);
+}
+.cut-crop[hidden] { display: none; }
+.cut-crop-box {
+  position: relative;
+  line-height: 0;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 4px;
+  outline: none;
+}
+.cut-crop-box:active { cursor: grabbing; }
+.cut-crop-box:focus-visible { box-shadow: 0 0 0 2px var(--yellow); }
+.cut-crop-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  border-radius: 4px;
+}
+.cut-crop-frame {
+  position: absolute;
+  border: 2px solid var(--yellow);
+  border-radius: 8px;
+  box-shadow: 0 0 0 9999px rgb(5 5 7 / .66);
+  pointer-events: none;
+}
+.cut-crop-hint {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 7px;
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+
 .cut-placeholder {
   position: absolute;
   inset: 0;

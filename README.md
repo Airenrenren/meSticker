@@ -39,8 +39,10 @@ Everything runs in the browser. One local profile, no upload, no build step.
     contrast + edge decontamination) before trimming. Falls back to Quick cut
     when offline.
   - *No cut*: keep the picture exactly as it is and save it as a sticker. Pick
-    Original, 1:1, 9:16, 4:5 or 16:9 and the picture is centre-cropped to that
-    ratio — nothing is erased, so photos, memes and screenshots work too.
+    Original, 1:1, 9:16, 4:5 or 16:9 and the picture is cropped to that ratio —
+    nothing is erased, so photos, memes and screenshots work too. With a ratio
+    picked, drag the frame (or use the arrow keys) to choose which part stays;
+    the crop is cut once, when you let go.
 - **Tutorial** — an optional nine-step quick guide in the topbar. Each step shows
   the matching screenshot from the printed guide (`assets/tutorial/step-N.webp`)
   with a sticky note and a dashed ring over the exact control to tap; the note and
